@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent_primary">#2563EB</color>
+    <color name="accent_container">#DBEAFE</color>
+    <color name="surface_bg">#F8FAFC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="window_surface">#F2FFFFFF</color>
+    <color name="window_header_bg">#E2E8F0</color>
+    <color name="window_border">#CBD5E1</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="icon_tint">#334155</color>
+    <color name="danger_color">#DC2626</color>
+    <color name="success_color">#16A34A</color>
+</resources>
