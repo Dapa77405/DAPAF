@@ -28,7 +28,7 @@ class BrowserFloatingWindow(
     startAsBubble = false,
     onWindowClosed = onWindowClosed
 ) {
-    private var stealthWebView: StealthWebView? = null
+    private var browserWebView: DeckWebView? = null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateContentView(container: FrameLayout): View {
@@ -42,7 +42,7 @@ class BrowserFloatingWindow(
         val progressBar = view.findViewById<ProgressBar>(R.id.browserProgressBar)
         val webContainer = view.findViewById<FrameLayout>(R.id.webViewHolder)
 
-        val webView = StealthWebView(context).apply {
+        val webView = DeckWebView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
@@ -52,26 +52,23 @@ class BrowserFloatingWindow(
                 progressBar.progress = progress
             }
             onUrlUpdated = { url ->
-                if (!etUrl.hasFocus()) {
-                    etUrl.setText(url)
-                }
+                if (!etUrl.hasFocus()) etUrl.setText(url)
             }
             setOnTouchListener { _, event ->
-                if (event.action == MotionEvent.ACTION_DOWN) {
-                    setFocusable(true)
-                }
+                if (event.action == MotionEvent.ACTION_DOWN) setFocusable(false)
                 false
             }
         }
 
-        stealthWebView = webView
+        browserWebView = webView
         webContainer.addView(webView)
 
         etUrl.setOnTouchListener { _, event ->
-            if (event.action == MotionEvent.ACTION_DOWN) {
-                setFocusable(true)
-            }
+            if (event.action == MotionEvent.ACTION_DOWN) setFocusable(true)
             false
+        }
+        etUrl.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) setFocusable(false)
         }
 
         etUrl.setOnEditorActionListener { _, actionId, _ ->
@@ -84,17 +81,9 @@ class BrowserFloatingWindow(
             }
         }
 
-        btnBack.setOnClickListener {
-            if (webView.canGoBack()) webView.goBack()
-        }
-
-        btnForward.setOnClickListener {
-            if (webView.canGoForward()) webView.goForward()
-        }
-
-        btnRefresh.setOnClickListener {
-            webView.reload()
-        }
+        btnBack.setOnClickListener { if (webView.canGoBack()) webView.goBack() }
+        btnForward.setOnClickListener { if (webView.canGoForward()) webView.goForward() }
+        btnRefresh.setOnClickListener { webView.reload() }
 
         btnDesktop.setOnClickListener {
             val desktopActive = webView.toggleDesktopMode()
@@ -115,15 +104,15 @@ class BrowserFloatingWindow(
         if (input.isEmpty()) return
 
         val finalUrl = when {
-            input.startsWith("http://") || input.startsWith("https://") -> input
+            input.startsWith("http://", ignoreCase = true) || input.startsWith("https://", ignoreCase = true) -> input
             Patterns.WEB_URL.matcher(input).matches() -> "https://$input"
-            else -> "https://www.google.com/search?q=${URLEncoder.encode(input, "UTF-8")}"
+            else -> "https://www.google.com/search?q=${URLEncoder.encode(input, "UTF-8")}" 
         }
-        stealthWebView?.loadUrl(finalUrl)
+        browserWebView?.loadUrl(finalUrl)
     }
 
     override fun onWindowDestroyed() {
-        stealthWebView?.destroySafely()
-        stealthWebView = null
+        browserWebView?.destroySafely()
+        browserWebView = null
     }
 }
