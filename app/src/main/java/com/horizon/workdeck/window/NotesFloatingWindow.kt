@@ -1,8 +1,6 @@
 package com.horizon.workdeck.window
 
 import android.annotation.SuppressLint
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -15,7 +13,6 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
 import com.horizon.workdeck.R
 import com.horizon.workdeck.data.LocalStorageRepository
 import com.horizon.workdeck.data.SavedNote
@@ -56,32 +53,16 @@ class NotesFloatingWindow(
             }
             false
         }
-        editText.setOnFocusChangeListener { _, hasFocus ->
-            if (!hasFocus) setFocusable(false)
-        }
-
-        view.findViewById<View>(R.id.btnCopyNote).setOnClickListener {
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("HorizonDeck note", editText.text))
-            Toast.makeText(context, "Catatan disalin", Toast.LENGTH_SHORT).show()
-        }
-
-        view.findViewById<View>(R.id.btnClearNote).setOnClickListener {
-            editText.text.clear()
-            editText.requestFocus()
-            setFocusable(true)
-        }
 
         editText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 tvStatus.text = "Menyimpan..."
             }
 
             override fun afterTextChanged(s: Editable?) {
                 val content = s?.toString().orEmpty()
-                pendingSaveRunnable?.let(saveHandler::removeCallbacks)
+                pendingSaveRunnable?.let { saveHandler.removeCallbacks(it) }
                 pendingSaveRunnable = Runnable {
                     saveImmediately(content)
                     tvStatus.text = "Tersimpan lokal (${content.length} kar.)"
@@ -105,7 +86,7 @@ class NotesFloatingWindow(
     }
 
     override fun onWindowDestroyed() {
-        pendingSaveRunnable?.let(saveHandler::removeCallbacks)
-        etNoteBody?.text?.toString()?.let(::saveImmediately)
+        pendingSaveRunnable?.let { saveHandler.removeCallbacks(it) }
+        etNoteBody?.text?.toString()?.let { saveImmediately(it) }
     }
 }
